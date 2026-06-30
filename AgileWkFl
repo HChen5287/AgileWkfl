@@ -1,156 +1,92 @@
-# Skill Specification Outline: Agile Agentic Neural (AAN) Framework for Complex Workflow Forming
+# Preface
 
-*Derived from: "Agile AI Agentic Neural Based Framework For Complex Workflow Forming, With Multiple Implementations Upon Upstream And Downstream Scenarios" (Chen, Zhao, Jiang, Lin, Liu — SPE-234416-MS, APOGCE 2026)*
+## Why This Document Exists
 
----
+This repository provides the **Skill Specification Document (SSD)** for the **Agile Agentic Neural (AAN)** framework described in the accompanying research paper.
 
-## 1. Skill Metadata
+Unlike a conventional research publication, which primarily presents the underlying methodology and experimental validation, this SSD is intended to serve as an implementation-oriented specification. Its purpose is to document the architecture, operational logic, execution flow, agent behaviours, workflow construction mechanisms, knowledge organisation, and system interfaces required to reproduce the framework from first principles.
 
-- **Skill name**: `agile-agentic-neural-workflow` (AAN)
-- **Purpose**: Autonomously form, execute, verify, and self-refine complex multi-step workflows for industrial decision support (originally validated on shale-oil wellbore workover and trans-national gas pipeline scheduling), without fine-tuning the underlying foundation models.
-- **Trigger conditions**: A user intent or sensed event requires (a) multi-step task decomposition, (b) coordination of heterogeneous tools/agents, and (c) ongoing adaptation as outcomes are observed or corrected by a human.
-- **Non-goals**: Single-turn Q&A, fully deterministic/static pipelines with no need for adaptive replanning, scenarios with no historian log or feedback channel available.
+The SSD should therefore be regarded as the authoritative technical reference for researchers and engineers seeking to rebuild the proposed system independently.
 
 ---
 
-## 2. System Architecture Overview (Three-Layer Agentic Neural Design)
+## Replicability Rather Than Source Code
 
-### 2.1 Input Layer — Sensing & Decomposition
-- Ingest multimodal data stream `X = [X1, X2, …, Xm]` (text, speech, image/visual, sensor/SCADA signals, logs).
-- **Intent understanding** `z_intent = Φ_intent(X)`, validated by a self-consistency check (e.g. majority voting across repeated samples).
-- **Task decomposition** `{τ1, …, τK} = Φ_decomp(z_intent)` → build a directed acyclic task graph `G = (V, E)`.
-- **Multimodal fusion** `X_fused = Φ_fuse(X)`, monitored continuously by self-supervised "task observer" agents for data-quality grounding.
+The AAN framework was originally developed for industrial oil and gas applications involving production operations, intelligent decision support, and cross-domain workflow orchestration. Owing to confidentiality requirements associated with industrial projects, the following artefacts cannot be released publicly:
 
-### 2.2 Computational Layer — Distributed Execution
-- Initialise a supervisor agent `S` and a sub-agent cluster `{A1, …, AK}`, one per sub-task.
-- For each sub-task `τk`: select a model/tool `θk = Φ_model(τk)` from a model pool; execute `yk = Φ_exec(X_fused, θk)`.
-- Apply **in-context refinery**: each agent consults a historian log `H` of prior successful cases to refine reasoning/output without retraining weights.
-- **Dynamic topology selection**: the supervisor adjusts graph connectivity `G` among mesh, tree, code, or workflow structures based on operational context.
+* proprietary datasets;
+* production source code;
+* internal deployment configurations;
+* enterprise knowledge bases;
+* commercial software interfaces; and
+* operational business rules.
 
-### 2.3 Output Layer — Assembly & Dual Feedback
-- Assemble the executable workflow `Y = Φ_output({y1, …, yK})`.
-- **Verification**: compute a rationality score `r = Φ_verify(Y)`.
-- **Dual human–machine feedforward loop** (triggered while `r < γ`):
-  - Collect human feedback `f_h` and machine/agent-observed feedback `f_m`.
-  - Combine: `f = α·f_h + (1−α)·f_m`.
-  - Compute structural adjustment `ΔG = Φ_feedback(Y, f)`.
-  - Translate `ΔG` into structural modifications of the AAN via AIGC (AI-generated-content) coding — i.e. natural-language feedback is compiled into graph/topology edits.
-  - Regenerate `Y` and re-score `r` until `r ≥ γ`.
+Consequently, this repository does **not** provide an executable implementation of the original production system.
 
-> Reference pseudocode: see **Algorithm 1** in the source paper (Input Layer Processing → Computational Layer Processing → Output Layer Processing, lines 1–21).
+Instead, the objective of this repository is to provide a **fully reproducible system specification**.
+
+Following the SSD, an experienced researcher or AI engineer should be able to reconstruct a functionally equivalent implementation using publicly available large language models, such as GPT or Claude, together with their preferred orchestration framework and software stack. While implementation details may differ, the resulting system should reproduce the architectural principles, execution mechanisms, workflow generation strategy, and continuous self-refinement capability described in the original work.
 
 ---
 
-## 3. Core Modules to Implement
+## Design Philosophy
 
-| Module | Function | Notes |
-|---|---|---|
-| `Φ_intent` | Intent inference from multimodal input | Add self-consistency/voting validator |
-| `Φ_decomp` | Task decomposition into DAG | Produces `{τ1,…,τK}`, `G=(V,E)` |
-| `Φ_fuse` | Multimodal fusion + quality monitoring | Self-supervised, distributed agents |
-| `Φ_model` | Sub-agent/model selection per sub-task | Model pool: foundation models, tools, expert knowledge bases (Mixture-of-Experts style routing) |
-| `Φ_exec` | Sub-task execution | In-context refinery against historian log `H` |
-| Supervisor agent `S` | Orchestration, topology switching (mesh/tree/code/workflow) | Holds historian log access |
-| `Φ_output` | Workflow assembly from sub-results | |
-| `Φ_verify` | Rationality scoring `r` | Threshold `γ` configurable per scenario |
-| `Φ_feedback` | Convert combined feedback into graph deltas `ΔG` | AIGC-coding translation step is the key novelty |
-| Historian log `H` | Store of past intents, chains-of-thought, plans, outcomes | Enables case-based reuse and reduces re-reasoning latency |
+The SSD is intentionally written at the **system level** rather than the **software level**.
 
----
+Instead of prescribing a particular programming language, framework, or vendor-specific API, it defines:
 
-## 4. Data & Knowledge Base Requirements
+* architectural components;
+* agent responsibilities;
+* workflow generation mechanisms;
+* interaction protocols;
+* knowledge organisation;
+* memory management;
+* tool orchestration;
+* feedback mechanisms; and
+* evaluation methodology.
 
-- **Operational/baseline data**: historical production, operational, and maintenance logs (the paper used SCADA, production logs, PPS, MES, ERP feeds) spanning a multi-year window.
-- **External knowledge corpus**: public literature, patents, prior management-system records, historical anomaly/incident records (weather, geopolitical, supply–demand).
-- **Case library structure** (per recorded case): trigger event, prompts used, chain-of-thought, generated plan, executed actions, outcome/evaluation, timestamp.
-- **No fine-tuning required**: knowledge is injected via retrieval/in-context refinery against `H`, not via weight updates.
+This design enables the framework to be implemented across different AI ecosystems without depending upon a specific foundation model or software platform.
 
 ---
 
-## 5. Implementation Workflow (Build Order)
+## Scope
 
-1. **Define scenario taxonomy** — enumerate event/fault types the skill must handle (e.g. for wellbore: pump leakage, rod breakage, scaling, wax deposition, routine maintenance; for pipeline: equipment failure, weather anomaly, supply–demand disturbance, price volatility, demand change).
-2. **Build the input layer** — multimodal ingestion connectors, intent classifier with self-consistency voting, task decomposer producing a DAG.
-3. **Build the agent/model pool** — register available foundation models, specialised tools, and domain knowledge bases; define routing logic `Φ_model`.
-4. **Implement supervisor agent** — topology selector (mesh/tree/code/workflow), execution orchestrator, dynamic graph adjustment.
-5. **Implement historian log & in-context refinery** — case storage schema, semantic retrieval, prompt/CoT reuse mechanism.
-6. **Implement output assembly + verifier** — workflow synthesiser, rationality scoring function, configurable threshold `γ`.
-7. **Implement dual feedforward loop** — human feedback capture interface, machine-metric capture, weighted combination `α`, feedback-to-graph-edit translator (AIGC coding step), regeneration loop with stopping condition.
-8. **Wire closed loop** — ensure regenerated workflow re-enters verification until `r ≥ γ`, with iteration cap to avoid infinite loops.
+This document specifies the complete behaviour of the AAN framework, including:
 
----
+* overall system architecture;
+* input, computational, and output layers;
+* supervisor and distributed agent specifications;
+* agile workflow generation;
+* dynamic topology selection;
+* dual human-machine feedforward mechanisms;
+* in-context self-refinement;
+* knowledge organisation;
+* tool integration;
+* deployment specification; and
+* reproducible evaluation procedures.
 
-## 6. Evaluation Protocol (for validating any replication)
-
-### 6.1 Metrics / Dimensions (score range 0–1, two decimal places)
-- Event sniffing (event/anomaly detection)
-- Task planning
-- Agent liaison / coordination
-- Tool using
-- Agile workflow generation (elasticity)
-- Continuous refinery (self-improvement over repeated occurrences)
-
-### 6.2 Scoring Method
-- Combine **human evaluation** (weighted higher) and **automated agent/simulation evaluation**.
-- Report mean and standard deviation across N trials per scenario.
-
-### 6.3 Recommended Test Design
-- Construct ≥30 reference cases per target scenario, each with historical execution record, recent performance data, reference solution, and benchmark.
-- For self-refinement testing, structure cases as **3 temporally sequential occurrences** of the same/similar event, to test whether the system improves across repeats.
-- Run a **cross-scenario generalisation test**: randomly mix cases from two or more domains (e.g. 20 mixed events) and recompute the same metrics.
-- Run an **ablation study** comparing feedback configurations:
-  1. Global dual feedback (human + agent, delivered to both computational and input layers) — expected best performance.
-  2. Global feedback without human (agent-only, both layers).
-  3. Dual feedback to input layer only.
-  4. Agent-only feedback to input layer only — expected weakest/most volatile.
-- Compare mean accuracy and standard deviation across configurations to confirm the value of the dual, multi-layer feedback design.
-
-### 6.4 Acceptance Targets (benchmarks reported in source paper, for reference only)
-- Single-domain tasks: accuracy ≈ 0.74–0.98, SD < 0.1 on most dimensions.
-- Cross-scenario generalisation: accuracy ≈ 0.72–0.94, with tool-using precision being the most sensitive dimension to domain heterogeneity.
-- Best ablation configuration (global dual feedback): accuracy ≈ 0.78–1.0, SD as low as 0.02–0.19.
+The SSD complements the research paper rather than replacing it. Readers are encouraged to consult the publication for the theoretical motivation and experimental validation, whilst using this specification as the primary reference for implementation.
 
 ---
 
-## 7. Design Principles to Preserve When Replicating
+## Intended Audience
 
-- **No retraining/fine-tuning** of foundation models — all adaptation happens via in-context refinery, retrieval, and prompt/graph editing.
-- **Human-in-the-loop (HIL) is essential, not optional** — ablation evidence shows human feedback materially improves both accuracy and stability versus agent-only feedback.
-- **Feedback must reach more than one layer** — applying feedback to both the computational layer and the input layer outperforms input-only feedback, enabling cross-layer (chain-of-thought level) optimisation.
-- **Topology must be dynamic, not fixed** — mesh/tree/code/workflow structures should be selected per scenario rather than hard-coded.
-- **Case reuse before regeneration** — on recurrence of a similar event, retrieve and adapt prior successful workflows before reasoning from scratch, to reduce latency and increase consistency.
+This document is intended for:
 
----
+* AI researchers interested in agentic systems and workflow generation;
+* software engineers implementing multi-agent architectures;
+* industrial AI practitioners developing autonomous decision-support systems;
+* researchers studying reproducible AI systems; and
+* contributors wishing to extend or adapt the AAN framework to new application domains.
 
-## 8. Known Limitations to Document in the Spec
-
-- Performance degrades in highly heterogeneous, long, multi-hop cross-scenario workflows (notably tool-usage precision).
-- System is dependent on the quality of historical data and prompt design.
-- Subjective (human) scores for task planning can diverge from agent self-evaluation, particularly where prompts under-account for time-dependent state changes.
-- Recommended future extensions: stronger few-shot learning to reduce historical-data dependency; feedback-compression mechanisms for longer task chains; extension to adjacent domains (e.g. reservoir simulation, renewable-grid integration).
+Although the experimental validation presented in the accompanying paper focuses on upstream and downstream oil and gas scenarios, the architectural principles described herein are designed to be domain-independent and are applicable to a broad range of complex industrial workflows.
 
 ---
 
-## 9. Suggested Repository Structure (for an engineering implementation)
+## A Living Specification
 
-```
-/aan-framework
-  /input_layer/        # intent inference, decomposition, multimodal fusion, observers
-  /computational_layer/# supervisor agent, sub-agent pool, model router, topology manager
-  /output_layer/       # workflow assembler, verifier, feedback loop, AIGC graph editor
-  /historian_log/      # case storage, retrieval/embedding index
-  /eval/                # scoring harness, ablation configs, human-eval UI hooks
-  /connectors/          # SCADA / PPS / MES / ERP / production-log adapters
-  /config/              # γ thresholds, α weighting, topology rules per scenario
-```
+The SSD is designed as a living technical specification rather than a static document.
 
----
+As the framework evolves, architectural improvements, implementation guidance, engineering practices, and newly validated capabilities will be incorporated into future versions while maintaining compatibility with the core design philosophy presented in this document.
 
-## 10. Reference Implementation Pointer
-
-The authors indicate a continuously updated reference repository:
-`https://github.com/HChen5287/AgileWkfl`
-
----
-
-*Note: this outline summarises the architecture, algorithm, and evaluation design described in the cited paper for the purpose of guiding an independent re-implementation; it does not reproduce the paper's text verbatim.*
+Contributions, discussions, and independent implementations based upon this specification are welcomed.
